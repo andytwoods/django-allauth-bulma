@@ -1,5 +1,13 @@
 # django-allauth-bulma
 
+> ⚠️ **This is a personal repo, built for my own projects.**
+>
+> It is shaped very specifically around how I happen to build Django apps, and
+> it will most likely **not** be useful to anyone else. I make no promises about
+> API stability, backwards compatibility, releases, issue responses, or the
+> project existing at all next month. Fork it if you find something worth
+> taking — but please don't depend on it.
+
 Bulma-styled templates for [django-allauth](https://docs.allauth.org) — account,
 MFA/passkey and social account flows — with no CSS framework guesswork and no
 crispy-forms dependency.
