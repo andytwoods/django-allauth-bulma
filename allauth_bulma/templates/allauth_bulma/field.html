@@ -31,6 +31,7 @@
       <div class="control">{{ widget }}</div>
     {% endif %}
   {% endif %}
-  {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+  {# A div, not a p: Django renders some help_text (password rules) as a <ul>. #}
+  {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
   {% for error in field.errors %}<p class="help is-danger">{{ error }}</p>{% endfor %}
 </div>

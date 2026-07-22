@@ -51,6 +51,16 @@ def test_help_text_rendered():
     assert "Your full name." in render(SampleForm())
 
 
+def test_help_text_container_can_hold_block_content():
+    """Django renders password help_text as a <ul>, invalid inside a <p>."""
+
+    class ListHelpForm(forms.Form):
+        pw = forms.CharField(help_text=mark_safe("<ul><li>Rule</li></ul>"))  # noqa: S308
+
+    html = render(ListHelpForm())
+    assert '<div class="help"><ul><li>Rule</li></ul></div>' in html
+
+
 def test_errors_add_is_danger():
     form = SampleForm(data={"name": "", "colour": "r", "agree": "on"})
     assert not form.is_valid()
