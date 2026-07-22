@@ -1,0 +1,36 @@
+{% comment %}
+  One bound form field, as Bulma markup. Rendered by {% bulma_field %}.
+{% endcomment %}
+<div class="field">
+  {% if kind == "checkbox" %}
+    <div class="control">
+      <label class="checkbox" for="{{ field.id_for_label }}">
+        {{ widget }} {{ field.label }}
+      </label>
+    </div>
+  {% else %}
+    {% if not unlabeled %}
+      <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {% endif %}
+    {% if kind == "select" %}
+      <div class="control">
+        <div class="{{ select_class }}">{{ widget }}</div>
+      </div>
+    {% elif kind == "file" %}
+      <div class="control">
+        <div class="file has-name is-fullwidth">
+          <label class="file-label">
+            {{ widget }}
+            <span class="file-cta">
+              <span class="file-label">{{ field.label }}</span>
+            </span>
+          </label>
+        </div>
+      </div>
+    {% else %}
+      <div class="control">{{ widget }}</div>
+    {% endif %}
+  {% endif %}
+  {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+  {% for error in field.errors %}<p class="help is-danger">{{ error }}</p>{% endfor %}
+</div>

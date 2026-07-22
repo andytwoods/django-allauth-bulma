@@ -1,0 +1,142 @@
+# django-allauth-bulma
+
+Bulma-styled templates for [django-allauth](https://docs.allauth.org) — account,
+MFA/passkey and social account flows — with no CSS framework guesswork and no
+crispy-forms dependency.
+
+allauth renders its pages through a small set of "elements" (`button`, `field`,
+`form`, `panel`, …). This package overrides those elements with Bulma markup, so
+**every** allauth page picks up Bulma automatically: login, signup, email
+management, password change, TOTP setup, recovery codes, passkey management,
+social connections, and anything allauth adds later.
+
+MIT licensed.
+
+## Install
+
+```bash
+pip install git+https://github.com/andytwoods/django-allauth-bulma.git
+```
+
+Then in `settings.py` — **`allauth_bulma` must come before `allauth`**, because
+Django's app-directories template loader takes the first match wins:
+
+```python
+INSTALLED_APPS = [
+    ...
+    "allauth_bulma",   # ← before allauth
+    "allauth",
+    "allauth.account",
+    "allauth.mfa",
+    "allauth.socialaccount",
+    ...
+]
+```
+
+That is the whole setup. Nothing else to configure.
+
+## What you get
+
+| Path | Purpose |
+| --- | --- |
+| `allauth/elements/*.html` | Bulma versions of allauth's element primitives |
+| `allauth/layouts/entrance.html` | Narrow centred column for login/signup |
+| `allauth/layouts/manage.html` | Wider centred column for account management |
+| `account/base_manage_password.html` | Password pages wrapped in a Bulma card |
+| `allauth_bulma/base.html` | The page shell — **your override point** |
+
+Elements overridden: `alert`, `badge`, `button`, `button_group`, `details`,
+`field`, `fields`, `form`, `h1`, `h2`, `hr`, `p`, `panel`, `provider`,
+`provider_list`, `table`.
+
+## Using your own base template
+
+Out of the box the package renders a standalone page and pulls Bulma from a CDN,
+so it works with zero project setup. To fold allauth's pages into your own site
+chrome, **shadow `allauth_bulma/base.html`** in your project's template
+directory:
+
+```django
+{% extends "base.html" %}
+
+{% block title %}{% block head_title %}{% endblock head_title %}{% endblock title %}
+{% block main %}{% block allauth_bulma_main %}{% endblock allauth_bulma_main %}{% endblock main %}
+{% block inline_javascript %}{% block extra_body %}{% endblock extra_body %}{% endblock inline_javascript %}
+```
+
+Rename `main` / `title` / `inline_javascript` to whatever your own base calls
+them. Your base needs a block that *wraps* its content block — the bridge hooks
+into the wrapper.
+
+> **The one trap.** Bridge into `allauth_bulma_main`, never into `content`.
+> The layouts declare `{% block content %}` *inside* `allauth_bulma_main` for
+> allauth's own pages to fill in. If your bridge also calls its block `content`,
+> Django resolves both to the page body and the centred-column wrapper is
+> silently dropped. `tests/test_own_base_template.py` pins this down.
+
+If you only want to swap the stylesheet and keep the standalone shell, override
+`{% block allauth_bulma_css %}` instead.
+
+## Optional: opinionated login & signup pages
+
+allauth's stock `login.html` puts email/password first and passkeys second. If
+you would rather lead with passkeys — with WebAuthn conditional UI wired up so
+returning users get their passkey offered straight from the email autofill —
+add the companion app:
+
+```python
+INSTALLED_APPS = [
+    ...
+    "allauth_bulma",
+    "allauth_bulma.pages",   # ← also before allauth
+    "allauth",
+    ...
+]
+```
+
+This ships `account/login.html` and `account/signup.html` with neutral copy.
+They expose `{% block login_intro %}` and `{% block signup_intro %}` so you can
+drop in your own strapline without copying the whole template:
+
+```django
+{# your-project/templates/account/login.html #}
+{% extends "allauth_bulma/login.html" %}
+{% block login_intro %}<p class="subtitle is-6">Built for research teams.</p>{% endblock %}
+```
+
+`allauth_bulma/login.html` and `allauth_bulma/signup.html` hold the actual
+markup; the `pages` app just points `account/login.html` at them. So you can
+extend them from your own override *without* enabling `allauth_bulma.pages` at
+all — or leave both out and write your own pages, and everything else in the
+package still applies.
+
+The conditional-UI script is also available on its own:
+
+```django
+{% include "allauth_bulma/passkey_conditional_ui.html" with button_id="passkey_login" %}
+```
+
+It needs an input carrying `autocomplete="username webauthn"` and allauth's
+`#mfa_login` form on the page.
+
+## Forms
+
+The `fields` element renders whole forms via a `{% bulma_field %}` template tag
+rather than crispy-forms, so the package has no dependency beyond Django and
+allauth. It handles text inputs, textareas, selects (Bulma wraps these rather
+than classing them), checkboxes, radios and file inputs, and applies `is-danger`
+to fields with errors. Widgets it does not recognise are rendered untouched.
+
+If you already use crispy-forms with `crispy-bulma`, override
+`allauth/elements/fields.html` in your project with `{{ attrs.form|crispy }}`.
+
+## Compatibility
+
+Django 5.2+ / 6.0, django-allauth 65+, Python 3.12+, Bulma 1.x.
+
+## Development
+
+```bash
+pip install -e ".[test]" "django-allauth[mfa]"
+pytest
+```

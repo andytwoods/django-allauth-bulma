@@ -1,0 +1,65 @@
+{% comment %}
+  Passkey "conditional UI" (autofill): surfaces stored passkeys in the browser's
+  username autofill dropdown, so a returning user never has to press a button.
+
+  Include after allauth's own `mfa/webauthn/snippets/login_script.html`:
+
+      {% include "allauth_bulma/passkey_conditional_ui.html" with button_id="passkey_login" %}
+
+  Expects an input carrying `autocomplete="username webauthn"` and allauth's
+  `#mfa_login` form to be present on the page.
+{% endcomment %}
+<script>
+  (function() {
+    var emailInput = document.querySelector('input[autocomplete~="webauthn"]');
+    if (!emailInput || !window.PublicKeyCredential) return;
+    if (!PublicKeyCredential.isConditionalMediationAvailable) return;
+    PublicKeyCredential.isConditionalMediationAvailable().then(function(available) {
+      if (!available) return;
+      var abortCtrl = new AbortController();
+      // Abort the conditional request before the explicit passkey button fires,
+      // otherwise the two WebAuthn calls collide.
+      var button = document.getElementById("{{ button_id|default:'passkey_login' }}");
+      if (button) {
+        button.addEventListener("click", function() {
+          abortCtrl.abort();
+        }, {
+          capture: true
+        });
+      }
+      var passkeyForm = document.getElementById("mfa_login");
+      if (!passkeyForm) return;
+      fetch(passkeyForm.action, {
+          method: "GET",
+          headers: {
+            "Accept": "application/json"
+          },
+        })
+        .then(function(r) {
+          return r.json();
+        })
+        .then(function(opts) {
+          if (!opts.publicKey) return;
+          opts.publicKey.challenge = Uint8Array.from(
+            atob(opts.publicKey.challenge),
+            function(c) {
+              return c.charCodeAt(0);
+            }
+          );
+          return navigator.credentials.get({
+            publicKey: opts.publicKey,
+            mediation: "conditional",
+            signal: abortCtrl.signal,
+          });
+        })
+        .then(function(credential) {
+          if (!credential) return;
+          passkeyForm.submit();
+        })
+        .catch(function(err) {
+          if (err && (err.name === "AbortError" || err.name === "NotAllowedError")) return;
+          console.error("Passkey conditional UI error:", err);
+        });
+    });
+  })();
+</script>

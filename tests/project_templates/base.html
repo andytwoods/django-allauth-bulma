@@ -1,0 +1,21 @@
+{% comment %}
+  Stands in for a host project's own base template, in the shape the README
+  documents: a `main` block wrapping a `content` block.
+{% endcomment %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>{% block title %}My Project{% endblock title %}</title>
+  </head>
+  <body>
+    <nav id="project-nav">PROJECT NAV</nav>
+    <main>
+      {% block main %}
+        {% block content %}
+        {% endblock content %}
+      {% endblock main %}
+    </main>
+    {% block inline_javascript %}
+    {% endblock inline_javascript %}
+  </body>
+</html>

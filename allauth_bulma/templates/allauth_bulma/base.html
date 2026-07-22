@@ -1,0 +1,49 @@
+{% comment %}
+  Standalone Bulma page shell, so the package renders sensibly with no project
+  setup at all.
+
+  To fold allauth's pages into your own site chrome, shadow this template in
+  your project's own template directory and extend your own base — see the
+  "Using your own base template" section of the README.
+
+  The wrapper block must stay named `allauth_bulma_main`. The layouts declare
+  `content` *inside* it for allauth's own pages to fill in, so reusing the name
+  `content` here would make Django render the inner block twice.
+{% endcomment %}
+{% load i18n %}
+
+<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      {% block head_title %}
+      {% endblock head_title %}
+    </title>
+    {% block allauth_bulma_css %}
+      <link rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css" />
+    {% endblock allauth_bulma_css %}
+    {% block extra_head %}
+    {% endblock extra_head %}
+  </head>
+  <body>
+    <section class="section">
+      <div class="container">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="notification {% if message.tags %}is-{{ message.tags }}{% endif %} is-light">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+        {% block allauth_bulma_main %}
+        {% endblock allauth_bulma_main %}
+      </div>
+    </section>
+    {% block extra_body %}
+    {% endblock extra_body %}
+  </body>
+</html>

@@ -1,0 +1,13 @@
+{% load allauth %}
+
+<div class="card mb-4">
+  <header class="card-header">
+    <p class="card-header-title">{% slot title %}{% endslot %}</p>
+</header>
+<div class="card-content">
+  {% slot body %}{% endslot %}
+{% if slots.actions %}
+  <div class="buttons mt-3">{% for action in slots.actions %}{{ action }}{% endfor %}</div>
+{% endif %}
+</div>
+</div>

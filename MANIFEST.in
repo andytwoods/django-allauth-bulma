@@ -1,0 +1,4 @@
+include LICENSE
+include README.md
+recursive-include allauth_bulma/templates *.html
+recursive-include allauth_bulma/pages/templates *.html

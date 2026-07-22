@@ -1,0 +1,102 @@
+{% extends "account/base_entrance.html" %}
+
+{% load i18n %}
+{% load allauth account %}
+
+{% block head_title %}
+  {% trans "Sign In" %}
+{% endblock head_title %}
+{% block content %}
+  <h1 class="title">{% trans "Sign in" %}</h1>
+  {% block login_intro %}
+  {% endblock login_intro %}
+  {% comment %} Passkey first — it is the fastest path for a returning user. {% endcomment %}
+  {% if PASSKEY_LOGIN_ENABLED %}
+    <div class="mb-4">
+      <button id="passkey_login"
+              form="mfa_login"
+              class="button is-primary is-fullwidth is-medium"
+              type="button">
+        <span>{% trans "Sign in with a passkey" %}</span>
+      </button>
+      <p class="help has-text-centered mt-1">{% trans "Use your device biometrics or PIN — no password needed." %}</p>
+    </div>
+  {% endif %}
+  {% if LOGIN_BY_CODE_ENABLED %}
+    <div class="mb-4">
+      <a class="button is-light is-fullwidth"
+         href="{{ request_login_code_url }}">{% trans "Send me a sign-in code" %}</a>
+    </div>
+  {% endif %}
+  {% if SOCIALACCOUNT_ENABLED %}
+    {% include "socialaccount/snippets/login.html" with page_layout="entrance" %}
+  {% endif %}
+  {% comment %} Email / password — the fallback method. {% endcomment %}
+  {% if not SOCIALACCOUNT_ONLY %}
+    <div class="mt-4">
+      <div class="box">
+        <p class="is-size-6 has-text-weight-semibold mb-3">{% trans "Or sign in with your email address" %}</p>
+        {% url 'account_login' as login_url %}
+        <form method="post" action="{{ login_url }}">
+          {% csrf_token %}
+          {{ redirect_field }}
+          <div class="field">
+            <label class="label" for="{{ form.login.id_for_label }}">{{ form.login.label }}</label>
+            <div class="control">
+              <input id="{{ form.login.id_for_label }}"
+                     name="{{ form.login.html_name }}"
+                     type="{% if form.login.field.widget.input_type == 'email' %}email{% else %}text{% endif %}"
+                     class="input{% if form.login.errors %} is-danger{% endif %}"
+                     autocomplete="username webauthn"
+                     value="{{ form.login.value|default:'' }}"
+                     required />
+            </div>
+            {% for error in form.login.errors %}<p class="help is-danger">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="field">
+            <label class="label" for="{{ form.password.id_for_label }}">{% trans "Password" %}</label>
+            <div class="control">
+              <input id="{{ form.password.id_for_label }}"
+                     name="{{ form.password.html_name }}"
+                     type="password"
+                     class="input{% if form.password.errors %} is-danger{% endif %}"
+                     autocomplete="current-password"
+                     required />
+            </div>
+            {% for error in form.password.errors %}<p class="help is-danger">{{ error }}</p>{% endfor %}
+          </div>
+          {% if form.remember %}
+            <div class="field">
+              <label class="checkbox">
+                <input type="checkbox"
+                       name="{{ form.remember.html_name }}"
+                       {% if form.remember.value %}checked{% endif %} />
+                {% trans "Remember me" %}
+              </label>
+            </div>
+          {% endif %}
+          {% if form.non_field_errors %}
+            <div class="notification is-danger is-light">
+              {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+          {% endif %}
+          <div class="field">
+            <div class="control">
+              <button type="submit" class="button is-primary is-fullwidth">{% trans "Sign in" %}</button>
+            </div>
+          </div>
+          <div class="has-text-centered mt-3">
+            <a class="is-size-7" href="{% url 'account_reset_password' %}">{% trans "Forgot your password?" %}</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+{% endblock content %}
+{% block extra_body %}
+  {{ block.super }}
+  {% if PASSKEY_LOGIN_ENABLED %}
+    {% include "mfa/webauthn/snippets/login_script.html" with button_id="passkey_login" %}
+    {% include "allauth_bulma/passkey_conditional_ui.html" with button_id="passkey_login" %}
+  {% endif %}
+{% endblock extra_body %}

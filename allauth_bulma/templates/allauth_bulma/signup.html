@@ -1,0 +1,63 @@
+{% extends "account/base_entrance.html" %}
+
+{% load allauth i18n %}
+
+{% block head_title %}
+  {% trans "Sign Up" %}
+{% endblock head_title %}
+{% block content %}
+  {% element h1 %}{% trans "Sign up" %}{% endelement %}
+{% setvar link %}
+<a href="{{ login_url }}">
+{% endsetvar %}
+{% setvar end_link %}
+</a>
+{% endsetvar %}
+{% element p %}
+{% blocktranslate %}Already have an account? Then please {{ link }}sign in{{ end_link }}.{% endblocktranslate %}
+{% endelement %}
+{% block signup_intro %}
+{% endblock signup_intro %}
+{% if PASSKEY_SIGNUP_ENABLED %}
+  <div class="mb-4">
+    {% element button href=signup_by_passkey_url tags="prominent,signup,primary" %}
+    {% trans "Sign up with a passkey" %}
+  {% endelement %}
+  <p class="is-size-7 has-text-grey mt-2">
+    {% trans "Uses your device biometrics or PIN — no password to remember." %}
+  </p>
+</div>
+{% endif %}
+{% if SOCIALACCOUNT_ENABLED %}
+  {% include "socialaccount/snippets/login.html" with page_layout="entrance" %}
+{% endif %}
+{% if PASSKEY_SIGNUP_ENABLED or SOCIALACCOUNT_ENABLED %}
+  {% element hr %}{% endelement %}
+{% endif %}
+{% if not SOCIALACCOUNT_ONLY %}
+  {% comment %}
+    A plain <details> rather than {% element details %}: the form element below
+    also uses a `body` slot, and allauth's slot tag does not nest by name.
+  {% endcomment %}
+  <details>
+    <summary class="has-text-grey is-size-6 mb-4">
+      {% trans "Sign up with email &amp; password instead" %}
+    </summary>
+    <div class="mt-3">
+      {% url 'account_signup' as action_url %}
+      {% element form form=form method="post" action=action_url tags="entrance,signup" %}
+      {% slot body %}
+      {% csrf_token %}
+      {% element fields form=form unlabeled=True %}{% endelement %}
+    {{ redirect_field }}
+  {% endslot %}
+  {% slot actions %}
+  {% element button tags="prominent,signup" type="submit" %}
+  {% trans "Sign up" %}
+{% endelement %}
+{% endslot %}
+{% endelement %}
+</div>
+</details>
+{% endif %}
+{% endblock content %}

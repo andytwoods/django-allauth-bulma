@@ -1,0 +1,6 @@
+{% load allauth %}
+
+<a class="button is-light is-fullwidth mb-2"
+   title="{{ attrs.name }}"
+   href="{{ attrs.href }}"
+   {% if attrs.style %}style="{{ attrs.style }}"{% endif %}>{{ attrs.name }}</a>
