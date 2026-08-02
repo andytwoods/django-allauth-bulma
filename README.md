@@ -127,12 +127,23 @@ The conditional-UI script is also available on its own:
 It needs an input carrying `autocomplete="username webauthn"` and allauth's
 `#mfa_login` form on the page.
 
-## Optional: post-login passkey nudge
+## Optional: passkey nudges
 
-An account adapter that, after any login, shows a one-off `messages.info`
-nudging users who have **no** WebAuthn credential towards allauth's
-"add passkey" page. It stays quiet when `allauth.mfa` isn't installed or
-`MFA_PASSKEY_LOGIN_ENABLED` is off.
+Two flavours; both stay quiet when `allauth.mfa` isn't installed,
+`MFA_PASSKEY_LOGIN_ENABLED` is off, or the user already has a WebAuthn
+credential.
+
+**Persistent banner** — renders on every page for a signed-in user until they
+add a passkey. Put it in your base template, near your messages block:
+
+```django
+{% load allauth_bulma %}
+{% passkey_nudge %}
+```
+
+**One-shot flash message** — an account adapter that, after any login, shows a
+`messages.info` nudging users towards allauth's "add passkey" page. (Don't
+combine with the banner, or users see both right after login.)
 
 ```python
 ACCOUNT_ADAPTER = "allauth_bulma.adapters.PasskeyNudgeAccountAdapter"

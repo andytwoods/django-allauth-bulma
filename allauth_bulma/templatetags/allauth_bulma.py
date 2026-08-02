@@ -88,3 +88,29 @@ def bulma_field(field, unlabeled=False):
         # A select shows its error state on the wrapper, not the <select>.
         "select_class": _merge_classes("select", "is-danger" if field.errors else ""),
     }
+
+
+@register.inclusion_tag("allauth_bulma/passkey_nudge.html", takes_context=True)
+def passkey_nudge(context):
+    """Banner nudging a signed-in user with no passkey towards adding one.
+
+    Renders nothing for anonymous users, when ``allauth.mfa`` isn't installed,
+    when passkey login is disabled, or once the user has a WebAuthn credential.
+    Include near the top of your base template: ``{% passkey_nudge %}``.
+    """
+    from django.apps import apps
+    from django.urls import reverse
+
+    request = context.get("request")
+    if not (request and request.user.is_authenticated and apps.is_installed("allauth.mfa")):
+        return {"show": False}
+
+    from allauth.mfa import app_settings as mfa_settings
+    from allauth.mfa.models import Authenticator
+
+    if not mfa_settings.PASSKEY_LOGIN_ENABLED:
+        return {"show": False}
+    has_passkey = Authenticator.objects.filter(
+        user=request.user, type=Authenticator.Type.WEBAUTHN
+    ).exists()
+    return {"show": not has_passkey, "add_url": reverse("mfa_add_webauthn")}
