@@ -1,6 +1,21 @@
 {% load allauth_bulma %}
 
 {% for field in attrs.form.hidden_fields %}{{ field }}{% endfor %}
+{% comment %}
+Password managers only offer to save/suggest a password when they can tell
+which account it belongs to. Set/change/reset-password forms have no visible
+username field, so emit a hidden one (allauth's password forms carry the
+target user on `form.user`). Skipped when the form already collects an
+email/login field (signup, login).
+{% endcomment %}
+{% if attrs.form.password1 and not attrs.form.email and not attrs.form.login and attrs.form.user.email %}
+  <input type="email"
+         value="{{ attrs.form.user.email }}"
+         autocomplete="username"
+         hidden
+         readonly
+         tabindex="-1">
+{% endif %}
 {% if attrs.form.non_field_errors %}
   <div class="notification is-danger is-light">
     {% for error in attrs.form.non_field_errors %}<p>{{ error }}</p>{% endfor %}

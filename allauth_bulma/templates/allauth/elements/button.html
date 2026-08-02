@@ -10,7 +10,7 @@
 {% if 'danger' in attrs.tags %}is-danger
 {% elif 'success' in attrs.tags %}is-success
 {% elif 'warning' in attrs.tags %}is-warning
-{% elif 'secondary' in attrs.tags %}is-light
+{% elif 'secondary' in attrs.tags or 'cancel' in attrs.tags or 'link' in attrs.tags %}is-light
 {% else %}is-primary
 {% endif %}
 {% if 'outline' in attrs.tags %} is-outlined{% endif %}

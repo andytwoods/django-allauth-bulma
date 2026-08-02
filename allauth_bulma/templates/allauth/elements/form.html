@@ -5,6 +5,7 @@
       {% if attrs.enctype %}enctype="{{ attrs.enctype }}"{% endif %}>
   <div class="box">
     {% slot body %}{% endslot %}
-  {% slot actions %}{% endslot %}
+  {# .buttons spaces stacked/wrapped action buttons (e.g. submit + cancel). #}
+  <div class="buttons mt-4">{% slot actions %}{% endslot %}</div>
 </div>
 </form>
