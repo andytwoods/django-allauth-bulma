@@ -127,6 +127,30 @@ The conditional-UI script is also available on its own:
 It needs an input carrying `autocomplete="username webauthn"` and allauth's
 `#mfa_login` form on the page.
 
+## Optional: post-login passkey nudge
+
+An account adapter that, after any login, shows a one-off `messages.info`
+nudging users who have **no** WebAuthn credential towards allauth's
+"add passkey" page. It stays quiet when `allauth.mfa` isn't installed or
+`MFA_PASSKEY_LOGIN_ENABLED` is off.
+
+```python
+ACCOUNT_ADAPTER = "allauth_bulma.adapters.PasskeyNudgeAccountAdapter"
+```
+
+Or mix into your own adapter — override `passkey_nudge_message` (an `{url}`
+placeholder receives the `mfa_add_webauthn` URL) to change the copy:
+
+```python
+from allauth_bulma.adapters import PasskeyNudgeMixin
+
+class AccountAdapter(PasskeyNudgeMixin, DefaultAccountAdapter):
+    passkey_nudge_message = 'Go passwordless: <a href="{url}">add a passkey</a>.'
+```
+
+The message contains a link, so render messages with `{{ message }}` (it is
+already marked safe via `format_html`).
+
 ## Forms
 
 The `fields` element renders whole forms via a `{% bulma_field %}` template tag
