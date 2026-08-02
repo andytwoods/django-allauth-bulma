@@ -162,6 +162,23 @@ class AccountAdapter(PasskeyNudgeMixin, DefaultAccountAdapter):
 The message contains a link, so render messages with `{{ message }}` (it is
 already marked safe via `format_html`).
 
+## Passkeys are created on a phone by default
+
+The package overrides allauth's passkey **registration** pages
+(`mfa/webauthn/add_form.html` / `signup_form.html`) to force
+`authenticatorSelection.authenticatorAttachment = "cross-platform"` — the
+browser offers the phone/QR hybrid flow or a hardware key, never the local
+platform authenticator (Touch ID etc.), so credentials aren't locked to one
+machine. Configure with:
+
+```python
+ALLAUTH_BULMA_WEBAUTHN_ATTACHMENT = "cross-platform"  # default
+# "platform" to force the local authenticator instead; None to not interfere.
+```
+
+Login is unaffected: the browser offers whatever credential exists (a
+phone-held passkey triggers the phone flow automatically).
+
 ## Forms
 
 The `fields` element renders whole forms via a `{% bulma_field %}` template tag

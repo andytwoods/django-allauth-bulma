@@ -114,3 +114,18 @@ def passkey_nudge(context):
         user=request.user, type=Authenticator.Type.WEBAUTHN
     ).exists()
     return {"show": not has_passkey, "add_url": reverse("mfa_add_webauthn")}
+
+
+@register.simple_tag
+def webauthn_attachment():
+    """Authenticator attachment forced onto passkey *registration* options.
+
+    Defaults to "cross-platform": passkeys are created on a phone (hybrid QR
+    flow) or hardware key, never the local platform authenticator (Touch ID
+    and the like) — so the credential isn't locked to one machine. Set
+    ``ALLAUTH_BULMA_WEBAUTHN_ATTACHMENT`` to ``"platform"`` to invert, or to
+    ``None``/``""`` to leave the browser's default behaviour alone.
+    """
+    from django.conf import settings
+
+    return getattr(settings, "ALLAUTH_BULMA_WEBAUTHN_ATTACHMENT", "cross-platform") or ""

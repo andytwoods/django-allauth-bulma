@@ -1,0 +1,21 @@
+{% load allauth_bulma %}
+{% webauthn_attachment as attachment %}
+{% if attachment %}
+  {# Rewrite the embedded creation options before allauth's JS reads them: #}
+  {# "cross-platform" routes registration to a phone/security key (hybrid #}
+  {# QR flow) instead of the local platform authenticator (e.g. Touch ID). #}
+  <script>
+    (function () {
+      var el = document.getElementById("js_data");
+      if (!el) return;
+      var data = JSON.parse(el.textContent);
+      var opts = data.creation_options;
+      if (opts && opts.publicKey) {
+        var sel = opts.publicKey.authenticatorSelection || {};
+        sel.authenticatorAttachment = "{{ attachment }}";
+        opts.publicKey.authenticatorSelection = sel;
+        el.textContent = JSON.stringify(data);
+      }
+    })();
+  </script>
+{% endif %}
