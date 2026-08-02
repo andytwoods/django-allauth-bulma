@@ -28,3 +28,10 @@ def test_setting_overrides_attachment(settings):
 def test_none_disables_rewrite(settings):
     settings.ALLAUTH_BULMA_WEBAUTHN_ATTACHMENT = None
     assert "authenticatorAttachment" not in render_snippet()
+
+
+def test_no_stray_text_before_extends():
+    # A multi-line {# #} is NOT a Django comment and renders as literal text.
+    for name in ("mfa/webauthn/add_form.html", "mfa/webauthn/signup_form.html"):
+        source = open(get_template(name).origin.name).read()
+        assert source.startswith("{% extends")

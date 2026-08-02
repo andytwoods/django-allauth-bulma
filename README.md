@@ -179,6 +179,12 @@ ALLAUTH_BULMA_WEBAUTHN_ATTACHMENT = "cross-platform"  # default
 Login is unaffected: the browser offers whatever credential exists (a
 phone-held passkey triggers the phone flow automatically).
 
+To also default the "Passwordless" checkbox to ticked on the add-key page:
+
+```python
+MFA_FORMS = {"add_webauthn": "allauth_bulma.forms.PasskeyFirstAddWebAuthnForm"}
+```
+
 ## Forms
 
 The `fields` element renders whole forms via a `{% bulma_field %}` template tag
